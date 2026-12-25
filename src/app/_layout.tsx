@@ -13,9 +13,9 @@ import TotemScreen from '@/app/totem';
 SplashScreen.preventAutoHideAsync();
 
 function AppGate() {
-  const { session, authLoading, isTotemAccount, currentUser } = useAppState();
+  const { session, authLoading, profileReady, isTotemAccount, currentUser } = useAppState();
 
-  if (authLoading) {
+  if (authLoading || (Boolean(session) && !profileReady)) {
     return (
       <View className="flex-1 items-center justify-center bg-white gap-3">
         <ActivityIndicator size="large" color="#1e3a5f" />

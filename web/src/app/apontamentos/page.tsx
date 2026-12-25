@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 
 import { useDashboard } from "@/context/dashboard-context";
 import {
@@ -41,6 +41,7 @@ export default function ApontamentosPage() {
     users,
     projects,
     entries,
+    refreshData,
     setEntryStatus,
     updateEntry,
     deleteEntry,
@@ -65,6 +66,15 @@ export default function ApontamentosPage() {
   const [editInicio, setEditInicio] = useState("");
   const [editFim, setEditFim] = useState("");
   const [editObs, setEditObs] = useState("");
+
+  // Atualização automática a cada 10s (pausa enquanto houver modal aberto)
+  useEffect(() => {
+    if (showNewModal || editingEntry) return;
+    const interval = setInterval(() => {
+      void refreshData();
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [refreshData, showNewModal, editingEntry]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -124,13 +134,19 @@ export default function ApontamentosPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setShowNewModal(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-        >
-          <Plus className="h-4 w-4" />
-          Novo Apontamento
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <RefreshCw className="h-3 w-3" />
+            Auto: 10s
+          </span>
+          <button
+            onClick={() => setShowNewModal(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1e3a5f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#0f2540]"
+          >
+            <Plus className="h-4 w-4" />
+            Novo Apontamento
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

@@ -16,6 +16,8 @@ function formatElapsed(totalSeconds: number): string {
 export default function ApontarScreen() {
   const {
     currentUser,
+    isTotemAccount,
+    lockTotem,
     projects,
     stages,
     machines,
@@ -160,6 +162,16 @@ export default function ApontarScreen() {
                 <Text className="text-lg font-extrabold text-white">Encerrar</Text>
               </Pressable>
             </View>
+
+            {isTotemAccount ? (
+              <Pressable
+                onPress={lockTotem}
+                className="min-h-[50px] items-center justify-center rounded-xl border border-slate-300 bg-white active:opacity-80">
+                <Text className="text-sm font-extrabold text-brand-600">
+                  Voltar ao Totem (liberar tela)
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
         ) : null}
 

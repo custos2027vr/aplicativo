@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OperationPulseBadge } from '@/components/operation-pulse';
 import { useAppState } from '@/context/app-state';
 import type { OperatorProfile } from '@/types/custos';
 
@@ -30,7 +31,10 @@ export default function TotemScreen() {
     logout,
   } = useAppState();
 
-  const [tab, setTab] = useState<'operadores' | 'ao_vivo'>('operadores');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'operadores' | 'ao_vivo'>(
+    params.tab === 'ao_vivo' ? 'ao_vivo' : 'operadores',
+  );
   const [selectedOp, setSelectedOp] = useState<OperatorProfile | null>(null);
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -188,7 +192,11 @@ export default function TotemScreen() {
                       <View
                         key={sess.entryId}
                         className="gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-                        <View className="flex-row items-center justify-between gap-2">
+                        <View className="flex-row items-center justify-between gap-3">
+                          <OperationPulseBadge
+                            stageName={stg?.nome ?? sess.stageId}
+                            paused={sess.paused}
+                          />
                           <View className="flex-1">
                             <Text className="text-base font-extrabold text-slate-900">
                               {op?.nome ?? 'Operador'}

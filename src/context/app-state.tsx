@@ -32,6 +32,7 @@ export interface ActiveSession {
 interface AppStateContextValue {
   session: Session | null;
   authLoading: boolean;
+  profileReady: boolean;
   dataLoading: boolean;
   syncError: string | null;
   tenantId: string | null;
@@ -101,6 +102,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(() => Boolean(supabase));
+  const [profileReady, setProfileReady] = useState(false);
   const [dataLoading, setDataLoading] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [tenantId, setTenantId] = useState<string | null>(null);
@@ -137,6 +139,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setOperators([]);
         setProjects([]);
         setEntries([]);
+        setProfileReady(true);
         return;
       }
 
@@ -321,6 +324,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSyncError(msg);
       } finally {
         setDataLoading(false);
+        setProfileReady(true);
       }
     },
     [supabase, stages],
@@ -338,6 +342,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setProfileReady(false);
       setSession(nextSession);
       void loadFromSupabase(nextSession);
     });
@@ -742,6 +747,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       value={{
         session,
         authLoading,
+        profileReady,
         dataLoading,
         syncError,
         tenantId,

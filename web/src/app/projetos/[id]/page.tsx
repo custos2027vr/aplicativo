@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -153,6 +153,66 @@ export default function ProjetoIndicadoresPage() {
           { name: "Horas (Mão de obra)", value: horasCost, color: "#2563eb" },
           { name: "Materiais", value: materiaisCost, color: "#f59e0b" },
         ];
+
+  const exportProjectEntriesXls = () => {
+    const escapeHtml = (val: string) =>
+      val
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    const rowsHtml = projectEntries
+      .map((e) => {
+        const u = users.find((x) => x.id === e.userId);
+        const h = (e.duracaoMinutos / 60).toFixed(2).replace(".", ",");
+        const c =
+          typeof e.calculatedCost === "number" && e.calculatedCost > 0
+            ? e.calculatedCost
+            : (e.duracaoMinutos / 60) * (u?.custoHoraReal ?? 0);
+        return `<tr>
+          <td>${escapeHtml(u?.nome ?? e.userId)}</td>
+          <td>${escapeHtml(u?.matricula ?? "")}</td>
+          <td>${escapeHtml(e.etapa)}</td>
+          <td>${escapeHtml(e.data)}</td>
+          <td>${escapeHtml(e.inicio)}</td>
+          <td>${escapeHtml(e.fim)}</td>
+          <td>${h}</td>
+          <td>${canSeeFinancials ? c.toFixed(2).replace(".", ",") : "-"}</td>
+          <td>${escapeHtml(e.status)}</td>
+        </tr>`;
+      })
+      .join("");
+
+    const xls = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8" /></head>
+      <body>
+        <table border="1">
+          <thead>
+            <tr>
+              <th>Colaborador</th>
+              <th>Matrícula</th>
+              <th>Processo</th>
+              <th>Data</th>
+              <th>Início</th>
+              <th>Fim</th>
+              <th>Horas</th>
+              <th>Custo (R$)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </body>
+    </html>`;
+
+    const blob = new Blob([xls], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `apontamentos-${project.codigo.replace(/[^a-zA-Z0-9_-]/g, "_")}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
@@ -344,9 +404,87 @@ export default function ProjetoIndicadoresPage() {
                 />
                 <YAxis tick={{ fontSize: 11 }} unit="h" />
                 <Tooltip formatter={(v) => `${Number(v)} h`} />
-                <Bar dataKey="horas" name="Horas" fill="#2563eb" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="horas" name="Horas" fill="#1e3a5f" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+
+      {/* Tabela de Apontamentos do Projeto + Exportar XLS */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-extrabold">
+              Apontamentos do Projeto ({projectEntries.length})
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Lista detalhada de todas as horas lançadas nesta ordem de serviço
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={exportProjectEntriesXls}
+            disabled={projectEntries.length === 0}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1e3a5f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0f2540] disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Exportar XLS
+          </button>
+        </div>
+
+        {projectEntries.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">
+            Nenhum apontamento registrado neste projeto.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                <tr>
+                  <th className="px-3 py-2.5">Colaborador</th>
+                  <th className="px-3 py-2.5">Processo</th>
+                  <th className="px-3 py-2.5">Data</th>
+                  <th className="px-3 py-2.5">Horário</th>
+                  <th className="px-3 py-2.5">Horas</th>
+                  <th className="px-3 py-2.5">Custo</th>
+                  <th className="px-3 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {projectEntries.map((e) => {
+                  const u = users.find((x) => x.id === e.userId);
+                  const h = (e.duracaoMinutos / 60).toFixed(2);
+                  const c =
+                    typeof e.calculatedCost === "number" && e.calculatedCost > 0
+                      ? e.calculatedCost
+                      : (e.duracaoMinutos / 60) * (u?.custoHoraReal ?? 0);
+                  return (
+                    <tr key={e.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                      <td className="px-3 py-2.5">
+                        <p className="font-bold">{u?.nome ?? e.userId}</p>
+                        <p className="font-mono text-[11px] text-slate-500">{u?.matricula ?? "—"}</p>
+                      </td>
+                      <td className="px-3 py-2.5 text-xs font-semibold">{e.etapa}</td>
+                      <td className="px-3 py-2.5 font-mono text-xs">{e.data}</td>
+                      <td className="px-3 py-2.5 font-mono text-xs">
+                        {e.inicio} → {e.fim}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono text-xs font-bold">{h} h</td>
+                      <td className="px-3 py-2.5 font-mono text-xs font-bold">
+                        {canSeeFinancials ? formatBRL(c) : "••••"}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          {e.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
