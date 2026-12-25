@@ -6,7 +6,7 @@ import { DashboardProvider } from "@/context/dashboard-context";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Custos Web — Dashboard Gerencial",
+  title: "Cost Control",
   description:
     "Painel gerencial de custeio por projeto, gestão de apontamentos de horas e colaboradores.",
 };
