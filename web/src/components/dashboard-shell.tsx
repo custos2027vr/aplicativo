@@ -60,9 +60,9 @@ function AuthGate() {
     <div className="flex min-h-screen items-center justify-center bg-white p-4 text-slate-900">
       <div className="w-full max-w-md space-y-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-lg font-black text-white">
-            C
-          </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1e3a5f] text-lg font-black text-white">
+              C
+            </div>
           <div>
             <h1 className="text-xl font-extrabold text-slate-900">Cost Control</h1>
             <p className="text-xs text-slate-500">
@@ -79,7 +79,7 @@ function AuthGate() {
               setFeedback(null);
             }}
             className={`rounded-lg py-2 transition ${
-              mode === "login" ? "bg-blue-600 text-white" : "text-slate-600"
+              mode === "login" ? "bg-[#1e3a5f] text-white" : "text-slate-600"
             }`}
           >
             Entrar
@@ -91,7 +91,7 @@ function AuthGate() {
               setFeedback(null);
             }}
             className={`rounded-lg py-2 transition ${
-              mode === "signup" ? "bg-blue-600 text-white" : "text-slate-600"
+              mode === "signup" ? "bg-[#1e3a5f] text-white" : "text-slate-600"
             }`}
           >
             Criar Conta
@@ -138,7 +138,7 @@ function AuthGate() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-[#1e3a5f] py-3 text-sm font-extrabold text-white transition hover:bg-[#0f2540] disabled:opacity-60"
           >
             {busy
               ? "Aguarde..."
@@ -347,7 +347,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                   active
-                    ? "bg-blue-600 text-white"
+                    ? "bg-[#1e3a5f] text-white"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 }`}
               >

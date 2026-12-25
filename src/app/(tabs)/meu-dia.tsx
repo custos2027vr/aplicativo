@@ -30,10 +30,11 @@ export default function MeuDiaScreen() {
   const [fim, setFim] = useState('15:00');
   const [observacao, setObservacao] = useState('');
 
-  const myEntries = useMemo(
-    () => entries.filter((e) => !currentUser || e.operatorId === currentUser.id),
-    [entries, currentUser],
-  );
+  const myEntries = useMemo(() => {
+    // Segurança / privacidade no Totem: só exibe apontamentos do próprio operador autenticado via PIN
+    if (!currentUser) return [];
+    return entries.filter((e) => e.operatorId === currentUser.id);
+  }, [entries, currentUser]);
 
   const todayMinutes = useMemo(
     () =>

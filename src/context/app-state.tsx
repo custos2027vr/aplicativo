@@ -52,6 +52,7 @@ interface AppStateContextValue {
   pendingSyncCount: number;
   login: (email: string, password: string) => Promise<{ ok: boolean; isTotem?: boolean; error?: string }>;
   verifyAndSelectOperator: (operatorId: string, pin: string) => Promise<{ ok: boolean; error?: string }>;
+  lockTotem: () => void;
   quickLogin: (operatorId: string) => void;
   logout: () => Promise<void>;
   toggleOfflineMode: () => void;
@@ -385,6 +386,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const found = operators.find((op) => op.id === operatorId);
     if (found) setCurrentUser(found);
     return { ok: true };
+  };
+
+  const lockTotem = () => {
+    setCurrentUser(null);
   };
 
   const quickLogin = (operatorId: string) => {
@@ -757,6 +762,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         pendingSyncCount,
         login,
         verifyAndSelectOperator,
+        lockTotem,
         quickLogin,
         logout,
         toggleOfflineMode,

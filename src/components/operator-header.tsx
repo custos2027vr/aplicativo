@@ -9,6 +9,7 @@ export function OperatorHeader({ title, subtitle }: { title: string; subtitle?: 
     currentUser,
     companyLogoUrl,
     isTotemAccount,
+    lockTotem,
     offlineMode,
     pendingSyncCount,
     toggleOfflineMode,
@@ -42,8 +43,14 @@ export function OperatorHeader({ title, subtitle }: { title: string; subtitle?: 
 
         <View className="flex-row items-center gap-1.5">
           <Pressable
-            onPress={() => router.push('/totem')}
-            className="rounded-xl bg-slate-900 px-3 py-2.5 active:opacity-75">
+            onPress={() => {
+              if (isTotemAccount) {
+                lockTotem();
+              } else {
+                router.push('/totem');
+              }
+            }}
+            className="rounded-xl bg-brand-600 px-3 py-2.5 active:opacity-80">
             <Text className="text-xs font-extrabold text-white">
               {isTotemAccount ? 'Trocar Operador' : 'Totem'}
             </Text>

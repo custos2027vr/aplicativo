@@ -27,65 +27,67 @@ export default function LoginScreen() {
       setError(res.error ?? 'Falha ao entrar.');
       return;
     }
-    if (res.isTotem) {
-      router.replace('/totem');
-      return;
+    if (router.canGoBack()) {
+      router.back();
     }
-    router.replace('/');
-  };
-
-  const handleLogout = async () => {
-    await logout();
   };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <ScrollView contentContainerClassName="px-5 py-8 gap-6 max-w-md w-full self-center">
-        <View className="gap-1.5">
+      <ScrollView contentContainerClassName="flex-grow justify-center px-5 py-10 gap-6 max-w-md w-full self-center">
+        <View className="gap-2">
           {companyLogoUrl ? (
             <Image
               source={{ uri: companyLogoUrl }}
               style={{ width: 52, height: 52, borderRadius: 12, marginBottom: 4, backgroundColor: '#f8fafc' }}
               contentFit="contain"
             />
-          ) : null}
+          ) : (
+            <View className="mb-1 h-12 w-12 items-center justify-center rounded-xl bg-brand-600">
+              <Text className="text-xl font-black text-white">C</Text>
+            </View>
+          )}
           <Text className="text-xs font-bold uppercase tracking-widest text-brand-600">
-            {companyName ?? 'Custos • Acesso'}
+            {companyName ?? 'Cost Control'}
           </Text>
-          <Text className="text-3xl font-black text-slate-900">Entrar</Text>
+          <Text className="text-3xl font-black tracking-tight text-slate-900">Entrar</Text>
           <Text className="text-sm text-slate-600">
-            Use o e-mail e a senha cadastrados na sua empresa para sincronizar os apontamentos.
+            Acesse com o e-mail e a senha cadastrados na sua empresa.
           </Text>
         </View>
 
-        <View className="gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-5">
-          <View className="gap-1">
-            <Text className="text-xs font-bold uppercase text-slate-600">E-mail</Text>
+        <View className="gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              E-mail
+            </Text>
             <TextInput
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
-              placeholder="operador@suaempresa.com.br"
+              placeholder="usuario@empresa.com.br"
               placeholderTextColor="#94a3b8"
-              className="min-h-[56px] rounded-2xl border border-slate-300 bg-white px-4 text-base font-semibold text-slate-900"
+              className="min-h-[52px] rounded-xl border border-slate-300 bg-white px-4 text-base font-medium text-slate-900"
             />
           </View>
 
-          <View className="gap-1">
-            <Text className="text-xs font-bold uppercase text-slate-600">Senha</Text>
+          <View className="gap-1.5">
+            <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Senha
+            </Text>
             <TextInput
               value={password}
               onChangeText={setPassword}
               secureTextEntry
               placeholder="••••••••"
               placeholderTextColor="#94a3b8"
-              className="min-h-[56px] rounded-2xl border border-slate-300 bg-white px-4 text-base font-semibold text-slate-900"
+              className="min-h-[52px] rounded-xl border border-slate-300 bg-white px-4 text-base font-medium text-slate-900"
             />
           </View>
 
           {error || syncError ? (
-            <Text className="text-center text-sm font-bold text-rose-600">
+            <Text className="rounded-xl bg-rose-50 px-3 py-2 text-center text-xs font-bold text-rose-700">
               {error ?? syncError}
             </Text>
           ) : null}
@@ -93,8 +95,8 @@ export default function LoginScreen() {
           <Pressable
             onPress={() => void handleLogin()}
             disabled={busy}
-            className="mt-1 min-h-[58px] items-center justify-center rounded-2xl bg-brand-600 active:opacity-80">
-            <Text className="text-lg font-extrabold text-white">
+            className="mt-1 min-h-[54px] items-center justify-center rounded-xl bg-brand-600 active:opacity-85">
+            <Text className="text-base font-extrabold text-white">
               {busy ? 'Entrando...' : 'Entrar'}
             </Text>
           </Pressable>
@@ -102,21 +104,21 @@ export default function LoginScreen() {
 
         {session ? (
           <View className="gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <Text className="text-xs font-bold uppercase text-emerald-700">
-              Sessão ativa
-            </Text>
+            <Text className="text-xs font-bold uppercase text-teal-700">Sessão ativa</Text>
             <Text className="text-sm font-bold text-slate-900">
               {currentUser?.nome ?? session.user.email}
             </Text>
             <View className="flex-row gap-2">
+              {router.canGoBack() ? (
+                <Pressable
+                  onPress={() => router.back()}
+                  className="min-h-[46px] flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white">
+                  <Text className="text-sm font-bold text-slate-700">Voltar</Text>
+                </Pressable>
+              ) : null}
               <Pressable
-                onPress={() => router.back()}
-                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white">
-                <Text className="text-sm font-bold text-slate-700">Voltar</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => void handleLogout()}
-                className="min-h-[48px] flex-1 items-center justify-center rounded-xl bg-rose-600">
+                onPress={() => void logout()}
+                className="min-h-[46px] flex-1 items-center justify-center rounded-xl bg-rose-700">
                 <Text className="text-sm font-bold text-white">Sair</Text>
               </Pressable>
             </View>
