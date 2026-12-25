@@ -1,56 +1,35 @@
-# Welcome to your Expo app 👋
+# Custos — Mobile (Expo) & Dashboard Web (Next.js)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Monorepo simples para validação dos **mockups** (sem integrações externas por enquanto) baseado na especificação de custeio por projeto.
 
-## Get started
+## 1. App Mobile — Apontamento de Horas (raiz)
 
-1. Install dependencies
+Aplicativo **Expo SDK 58 + Expo Router + NativeWind** focado no chão de fábrica (botões grandes, alto contraste, fluxo em até 3 toques, modo offline simulado e sem exibição de salários).
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+- **Apontar (`src/app/(tabs)/index.tsx`):** QR Code (mockup), seleção de projeto, etapa e máquina, cronômetro ao vivo, pausa com motivo (retrabalho x indireto) e encerramento com observação/foto.
+- **Meu Dia (`src/app/(tabs)/meu-dia.tsx`):** total de horas, pendências de aprovação/revisão e lançamento manual retroativo.
+- **Materiais (`src/app/(tabs)/materiais.tsx`):** baixa rápida de material no projeto.
+- **Login (`src/app/login.tsx`):** matrícula + PIN ou troca rápida em tablet compartilhado.
 
 ```bash
-npm run reset-project
+npm start
+# ou: npm run web | npm run android | npm run ios
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## 2. Dashboard Web — Painel Gerencial (`web/`)
 
-### Other setup steps
+Plataforma **Next.js (App Router) + TypeScript + Tailwind CSS** para gestão consolidada e operação administrativa (dados em memória / mockup).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- **Painel Gerencial (`/`):** KPIs (lucro líquido orçado x realizado, horas apontadas, ocupação, projetos atrasados), composição do custo, alertas automáticos e auditoria recente.
+- **Apontamentos (`/apontamentos`):** filtros, busca, **aprovar**, **rejeitar**, **editar**, **apagar** e **criar** apontamentos com log de auditoria.
+- **Projetos (`/projetos`):** status, entrega prevista, m² ocupados, dias na fábrica, progresso de horas e resultado financeiro.
+- **Usuários (`/usuarios`):** **criar usuário**, **apagar usuário**, perfil/setor/vínculo e cálculo automático do custo-hora real (respeitando sigilo salarial por perfil / LGPD).
 
-## Learn more
+```bash
+cd web
+npm run dev
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Acesse `http://localhost:3000`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+> A camada de preparação para integração futura continua isolada em `src/lib/supabase.ts` e só será ativada quando você decidir avançar para a fase de integrações.
